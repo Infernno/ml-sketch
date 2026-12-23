@@ -1,0 +1,5 @@
+outs:
+- md5: 678603e27a7a2c035333c6ad1a6b5f0a
+  size: 132978200
+  hash: md5
+  path: sketches.npz

@@ -225,7 +225,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Local data, model weights and experiment runs
-/data/
+/data/raw/
 /models/
 /mlruns/
 /outputs/
