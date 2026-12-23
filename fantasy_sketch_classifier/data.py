@@ -1,4 +1,4 @@
-"""Load the published Quick, Draw! splits from DVC."""
+"""Fetch missing files from DVC and load the Quick, Draw! splits."""
 
 from pathlib import Path
 from typing import Literal
@@ -10,11 +10,15 @@ from omegaconf import DictConfig
 from torch.utils.data import DataLoader, TensorDataset, default_collate
 
 
-def load_split(data: DictConfig, split: str) -> TensorDataset:
-    path = Path(data.path)
+def ensure_file(path: Path, remote: str) -> None:
     if not path.is_file():
         with Repo() as repo:
-            repo.pull(targets=[f"{path}.dvc"])
+            repo.pull(targets=[f"{path}.dvc"], remote=remote)
+
+
+def load_split(data: DictConfig, split: str) -> TensorDataset:
+    path = Path(data.path)
+    ensure_file(path, "data")
 
     with np.load(path) as archive:
         if archive["classes"].tolist() != list(data.classes):
@@ -24,10 +28,14 @@ def load_split(data: DictConfig, split: str) -> TensorDataset:
     return TensorDataset(images, labels)
 
 
+def normalize(images: torch.Tensor) -> torch.Tensor:
+    return images.float() / torch.iinfo(images.dtype).max
+
+
 def normalize_batch(samples) -> tuple[torch.Tensor, torch.Tensor]:
     """Keep the dataset in uint8 and scale only the current batch to [0, 1]."""
     images, labels = default_collate(samples)
-    return images.float() / torch.iinfo(images.dtype).max, labels
+    return normalize(images), labels
 
 
 def make_loader(

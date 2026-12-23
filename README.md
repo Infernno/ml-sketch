@@ -83,6 +83,24 @@ To try a short run without replacing the default checkpoint or plots, override t
 uv run sketch train train.max_epochs=2 checkpoint=outputs/trial/sketch.safetensors train.plots_dir=outputs/trial/plots
 ```
 
+## Infer
+
+Draw one object with clear strokes on a plain light, dark or transparent background.
+Pass the path to your PNG or JPEG from the repository root.
+
+```sh
+uv run sketch infer "my sketch.png"
+```
+
+The first run downloads the published checkpoint from the `models` DVC remote if it is missing.
+Prediction runs on the CPU and needs neither MLflow nor the training dataset.
+To use a different local checkpoint, append `checkpoint=outputs/trial/sketch.safetensors`.
+
+The [image loader](fantasy_sketch_classifier/infer.py) converts the image to grayscale and uses opacity for transparent backgrounds.
+It crops the strokes, resizes them proportionally to fit within 26 × 26 pixels and centers them on a black 28 × 28 canvas.
+It then scales the pixels to [0, 1] just like the training loader.
+The output shows the most likely class and its softmax score. The model always chooses one of the ten classes for a nonblank input.
+
 ## Storage
 
 DVC uses separate public remotes for drawings (`data`) and trained weights (`models`).

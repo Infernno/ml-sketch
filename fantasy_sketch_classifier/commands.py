@@ -8,6 +8,7 @@ from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig
 
 from fantasy_sketch_classifier.data import make_loader
+from fantasy_sketch_classifier.infer import predict
 from fantasy_sketch_classifier.train import fit
 
 
@@ -44,8 +45,14 @@ def train(*overrides: str) -> None:
     fit(load_config(overrides))
 
 
+def infer(image: str, *overrides: str) -> None:
+    """Classify a sketch from a local image file."""
+    label, score = predict(Path(image), load_config(overrides))
+    print(f"{label} ({score:.1%})")
+
+
 def main() -> None:
-    fire.Fire({"check-data": check_data, "train": train})
+    fire.Fire({"check-data": check_data, "train": train, "infer": infer})
 
 
 if __name__ == "__main__":
