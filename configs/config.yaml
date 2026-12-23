@@ -1,5 +1,8 @@
 defaults:
   - data: quickdraw
+  - model: cnn
+  - train: default
   - _self_
 
 seed: 42
+checkpoint: models/sketch.safetensors

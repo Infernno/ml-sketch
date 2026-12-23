@@ -1,0 +1,4 @@
+channels: [16, 32]
+kernel_size: 3
+pool_size: 2
+image_size: 28

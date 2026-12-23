@@ -1,5 +1,6 @@
 """Command-line entry point for the sketch classifier."""
 
+import sys
 from pathlib import Path
 
 import fire
@@ -7,6 +8,7 @@ from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig
 
 from fantasy_sketch_classifier.data import make_loader
+from fantasy_sketch_classifier.train import fit
 
 
 def load_config(overrides: tuple[str, ...] = ()) -> DictConfig:
@@ -34,8 +36,16 @@ def check_data(*overrides: str) -> None:
         )
 
 
+def train(*overrides: str) -> None:
+    """Train the CNN and save the best validation checkpoint."""
+    # MLflow prints emoji in run links, even when output is redirected on Windows.
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    fit(load_config(overrides))
+
+
 def main() -> None:
-    fire.Fire({"check-data": check_data})
+    fire.Fire({"check-data": check_data, "train": train})
 
 
 if __name__ == "__main__":

@@ -226,10 +226,12 @@ __marimo__/
 
 # Local data, model weights and experiment runs
 /data/raw/
-/models/
 /mlruns/
+/mlflow.db*
+/mlartifacts/
 /outputs/
 *.ckpt
+*.safetensors
 *.pt
 *.pth
 *.onnx

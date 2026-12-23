@@ -19,6 +19,12 @@ We then sample 50,000 drawings per class without replacement using seed 42 and s
 
 The splits share no identical images. The bitmap files do not identify artists, so the same artist may appear in different splits.
 
+## Model
+
+[`SketchCNN`](fantasy_sketch_classifier/model.py) applies two blocks of convolution, ReLU and max pooling.
+With the [default settings](configs/model/cnn.yaml), a grayscale sketch goes from `1 × 28 × 28` to `16 × 14 × 14` and then `32 × 7 × 7`.
+The classifier flattens those 1,568 features and returns one logit per class.
+
 ## Setup
 
 Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
@@ -43,6 +49,39 @@ The CLI uses Fire and the Hydra Compose API. [quickdraw.yaml](configs/data/quick
 
 [`make_loader(config, split)`](fantasy_sketch_classifier/data.py) reads one split from `data/sketches.npz` and shuffles only the training set.
 Each batch contains float32 images of shape `(batch, 1, 28, 28)` scaled to [0, 1] and int64 labels of shape `(batch,)`.
+
+## Train
+
+Start MLflow in a separate terminal if it is not already running.
+
+```sh
+uv run mlflow server --host 127.0.0.1 --port 8080
+```
+
+From the repository root, run the following command.
+
+```sh
+uv run sketch train
+```
+
+Training fetches the dataset through DVC if needed. Lightning trains for 10 epochs with Adam and cross-entropy loss on one GPU or CPU.
+The [training module](fantasy_sketch_classifier/train.py) keeps the weights and confusion matrix from the epoch with the highest validation accuracy in memory.
+After training, it writes the weights, CNN settings and class order to `models/sketch.safetensors`, replacing any previous file.
+The test set stays separate.
+
+[MLflow](http://127.0.0.1:8080) records the configuration, Git commit, loss and accuracy for training and validation.
+The [loss](plots/loss.png) and [accuracy](plots/accuracy.png) charts compare training and validation on the same axes.
+The [confusion matrix](plots/confusion_matrix.png) shows validation counts for the best checkpoint.
+Rows are the requested objects and columns are the model's predictions.
+
+The [published model](models/sketch.safetensors.dvc) reached 90.35% validation accuracy after 10 epochs with seed 42.
+Validation loss fell from 0.490 to 0.341.
+
+To try a short run without replacing the default checkpoint or plots, override the [training settings](configs/train/default.yaml).
+
+```sh
+uv run sketch train train.max_epochs=2 checkpoint=outputs/trial/sketch.safetensors train.plots_dir=outputs/trial/plots
+```
 
 ## Storage
 
