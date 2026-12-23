@@ -6,7 +6,15 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "dvc[s3]>=3.67.1",
+    "fire>=0.7.1",
+    "hydra-core>=1.3.8",
+    "numpy>=2.5.5",
+    "omegaconf>=2.3.1",
+    "torch==2.14.1",
 ]
+
+[project.scripts]
+sketch = "fantasy_sketch_classifier.commands:main"
 
 [dependency-groups]
 dev = ["pre-commit>=4.3"]
@@ -17,6 +25,14 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [tool.ruff.lint]
 select = ["E", "F", "I"]

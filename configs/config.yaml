@@ -1,0 +1,5 @@
+defaults:
+  - data: quickdraw
+  - _self_
+
+seed: 42

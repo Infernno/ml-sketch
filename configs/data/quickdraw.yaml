@@ -1,0 +1,14 @@
+path: data/sketches.npz
+batch_size: 512
+
+classes:
+  - sword
+  - axe
+  - crown
+  - skull
+  - castle
+  - dragon
+  - key
+  - mushroom
+  - bat
+  - campfire

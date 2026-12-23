@@ -30,16 +30,19 @@ uv run pre-commit install
 uv run pre-commit run -a
 ```
 
-## Download the dataset
+## Check the dataset
 
-For the published dataset, download the archive from Cloudflare R2 through DVC. No credentials are required.
+Run the following command from the repository root. On first use it downloads the 133 MB archive from Cloudflare R2 through DVC without credentials. It checks the class counts and prints the batch shapes for each split.
 
 ```sh
-uv run dvc pull data/sketches.npz.dvc
+uv run sketch check-data
 ```
 
-`data/sketches.npz` stores `classes` in label order and paired arrays for each split (`train`, `val`, `test`).
-For example, `train_images` contains uint8 pixels shaped `(400000, 1, 28, 28)` and `train_labels` contains integer class indices.
+To try a smaller batch, run `uv run sketch check-data data.batch_size=32`.
+The CLI uses Fire and the Hydra Compose API. [quickdraw.yaml](configs/data/quickdraw.yaml) sets the dataset path, class order and default batch size of 512.
+
+[`make_loader(config, split)`](fantasy_sketch_classifier/data.py) reads one split from `data/sketches.npz` and shuffles only the training set.
+Each batch contains float32 images of shape `(batch, 1, 28, 28)` scaled to [0, 1] and int64 labels of shape `(batch,)`.
 
 ## Storage
 
