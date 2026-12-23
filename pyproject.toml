@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Recognize hand-drawn fantasy objects in Quick, Draw! sketches."
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "dvc[s3]>=3.67.1",
+]
 
 [dependency-groups]
 dev = ["pre-commit>=4.3"]

@@ -20,3 +20,9 @@ uv sync --locked
 uv run pre-commit install
 uv run pre-commit run -a
 ```
+
+## Storage
+
+DVC uses two public Cloudflare R2 remotes. `data` is the default for drawings and `models` stores trained weights. Downloads require no credentials.
+
+For uploads, configure S3 remotes in the Git-ignored `.dvc/config.local` and keep the R2 keys in a named AWS credentials profile.

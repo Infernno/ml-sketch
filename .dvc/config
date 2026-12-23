@@ -1,0 +1,6 @@
+[core]
+    remote = data
+['remote "data"']
+    url = https://pub-180f27ab61cd4558825c63901076efdf.r2.dev
+['remote "models"']
+    url = https://pub-4f2a9ac7daaa440381f674806fa37ce0.r2.dev
