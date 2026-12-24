@@ -5,11 +5,11 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-import requests
 import torch
 from omegaconf import DictConfig
 from PIL import Image, ImageOps, ImageStat
 
+from fantasy_sketch_classifier.client import TritonClient, top_prediction
 from fantasy_sketch_classifier.data import ensure_file, normalize
 
 
@@ -51,7 +51,12 @@ def prepare_image(
     return normalize(pixels).reshape(1, 1, image_size, image_size)
 
 
-def _predict_local(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[str]]:
+def predict(path: Path, config: DictConfig) -> tuple[str, float]:
+    if config.triton.url:
+        client = TritonClient(config.triton.url, config.triton.timeout)
+        image = prepare_image(path, client.image_size, **config.infer)
+        return client.predict(image.flatten().tolist())
+
     model_path = Path(config.onnx.path)
     ensure_file(model_path, "models")
     session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
@@ -60,37 +65,4 @@ def _predict_local(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[s
     image_input = session.get_inputs()[0]
     image = prepare_image(path, image_input.shape[-1], **config.infer)
     logits = session.run(["logits"], {image_input.name: image.numpy()})[0]
-    return torch.from_numpy(logits[0]), classes
-
-
-def _predict_triton(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[str]]:
-    url = f"{config.triton.url.rstrip('/')}/v2/models/sketch"
-    timeout = config.triton.timeout
-    response = requests.get(f"{url}/config", timeout=timeout)
-    response.raise_for_status()
-    model = response.json()
-    classes = json.loads(model["parameters"]["classes"]["string_value"])
-    image_size = int(model["input"][0]["dims"][-1])
-
-    image = prepare_image(path, image_size, **config.infer)
-    images = {
-        "name": "images",
-        "datatype": "FP32",
-        "shape": list(image.shape),
-        "data": image.flatten().tolist(),
-    }
-    response = requests.post(f"{url}/infer", json={"inputs": [images]}, timeout=timeout)
-    response.raise_for_status()
-    logits = response.json()["outputs"][0]["data"]
-    return torch.tensor(logits), classes
-
-
-def predict(path: Path, config: DictConfig) -> tuple[str, float]:
-    if config.triton.url:
-        logits, classes = _predict_triton(path, config)
-    else:
-        logits, classes = _predict_local(path, config)
-
-    scores = logits.softmax(dim=0)
-    score, index = scores.max(dim=0)
-    return classes[index.item()], score.item()
+    return top_prediction(logits[0].tolist(), classes)

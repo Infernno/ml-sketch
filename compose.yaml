@@ -12,3 +12,23 @@ services:
       timeout: 3s
       start_period: 10s
     restart: unless-stopped
+
+  bot:
+    profiles: ["bot"]
+    build:
+      context: .
+      dockerfile: serving/bot.Dockerfile
+    cpus: 0.10
+    mem_limit: 256m
+    depends_on:
+      triton:
+        condition: service_healthy
+    environment:
+      WEBAPP_URL: "${WEBAPP_URL:-}"
+    secrets:
+      - telegram_token
+    restart: unless-stopped
+
+secrets:
+  telegram_token:
+    file: ./secrets/telegram_token

@@ -94,6 +94,18 @@ docker compose down
 Compose binds port 8000 to localhost. On a CPU host, a CUDA driver warning is expected. Check for `healthy` in `docker compose ps`.
 For a remote host, run the Docker commands there and open `ssh -N -L 8000:127.0.0.1:8000 user@server` before running the client locally.
 
+### Telegram (optional)
+
+The [drawing pad](miniapp/index.html) crops each sketch to a 28 × 28 grayscale image. Open it locally to draw and download a PNG.
+For recognition in Telegram, the [bot](fantasy_sketch_classifier/bot.py) uses long polling and talks to Triton over Docker's internal network. It needs no public port and is limited to 0.10 CPU and 256 MiB.
+
+1. Publish only the `miniapp/` directory on [Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/direct-upload/) or another HTTPS host.
+2. Set `WEBAPP_URL=https://your-project.pages.dev` in `.env` using the actual URL.
+3. Save the [BotFather](https://t.me/BotFather) token in `secrets/telegram_token` (one line, readable by container UID 1000). Both local files are ignored by Git.
+4. Run `docker compose --profile bot up --build -d`. Send `/start` in a private chat, tap **Нарисовать** on the reply keyboard, draw one object and tap **Распознать**.
+
+Stop both containers with `docker compose --profile bot down`.
+
 ## Build
 
 Run `uv build` to create the Python package in `dist/`.

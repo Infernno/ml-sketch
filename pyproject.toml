@@ -30,6 +30,7 @@ tensorrt = ["tensorrt-cu13==11.5.0.63", "tensorrt-cu13-libs==11.5.0.63"]
 sketch = "fantasy_sketch_classifier.commands:main"
 
 [dependency-groups]
+bot = ["aiogram>=3.22,<4", "requests>=2.34.2"]
 dev = ["pre-commit>=4.3"]
 
 [build-system]

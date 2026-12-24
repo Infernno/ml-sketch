@@ -3,3 +3,8 @@
 !models/sketch.onnx.dvc
 !fantasy_sketch_classifier/serving.py
 !serving/config.pbtxt.in
+!pyproject.toml
+!uv.lock
+!fantasy_sketch_classifier/__init__.py
+!fantasy_sketch_classifier/bot.py
+!fantasy_sketch_classifier/client.py
