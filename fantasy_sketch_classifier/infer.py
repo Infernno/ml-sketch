@@ -1,14 +1,15 @@
 """Prepare and classify one hand-drawn image."""
 
+import json
 from pathlib import Path
 
 import numpy as np
+import onnxruntime as ort
 import torch
 from omegaconf import DictConfig
 from PIL import Image, ImageOps, ImageStat
 
 from fantasy_sketch_classifier.data import ensure_file, normalize
-from fantasy_sketch_classifier.weights import load_weights
 
 
 def _crop_strokes(path: Path, threshold: int) -> Image.Image:
@@ -49,12 +50,15 @@ def prepare_image(
     return normalize(pixels).reshape(1, 1, image_size, image_size)
 
 
-@torch.inference_mode()
 def predict(path: Path, config: DictConfig) -> tuple[str, float]:
-    checkpoint = Path(config.checkpoint)
-    ensure_file(checkpoint, "models")
-    network, classes = load_weights(checkpoint)
-    image = prepare_image(path, network.image_size, **config.infer)
-    scores = network(image).softmax(dim=1)
-    score, index = scores[0].max(dim=0)
+    model_path = Path(config.onnx.path)
+    ensure_file(model_path, "models")
+    session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    classes = json.loads(session.get_modelmeta().custom_metadata_map["classes"])
+
+    image_input = session.get_inputs()[0]
+    image = prepare_image(path, image_input.shape[-1], **config.infer)
+    logits = session.run(["logits"], {image_input.name: image.numpy()})[0]
+    scores = torch.from_numpy(logits[0]).softmax(dim=0)
+    score, index = scores.max(dim=0)
     return classes[index.item()], score.item()

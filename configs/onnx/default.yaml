@@ -1,0 +1,2 @@
+path: models/sketch.onnx
+opset: 18

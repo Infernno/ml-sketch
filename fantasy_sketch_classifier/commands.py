@@ -38,7 +38,7 @@ def check_data(*overrides: str) -> None:
 
 
 def train(*overrides: str) -> None:
-    """Train the CNN and save the best validation checkpoint."""
+    """Train the CNN and export the best validation model to ONNX."""
     # MLflow prints emoji in run links, even when output is redirected on Windows.
     if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")

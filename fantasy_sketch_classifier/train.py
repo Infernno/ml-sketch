@@ -12,9 +12,9 @@ from torch.nn.functional import cross_entropy
 from torchmetrics.classification import MulticlassConfusionMatrix
 
 from fantasy_sketch_classifier.data import make_loader
+from fantasy_sketch_classifier.export import export_onnx
 from fantasy_sketch_classifier.model import SketchCNN
 from fantasy_sketch_classifier.plots import save_plots
-from fantasy_sketch_classifier.weights import save_weights
 
 
 class SketchTask(pl.LightningModule):
@@ -78,9 +78,9 @@ def _make_logger(config: DictConfig) -> MLFlowLogger:
 
 
 def fit(config: DictConfig) -> None:
-    path = Path(config.checkpoint)
-    if path.suffix != ".safetensors":
-        raise ValueError("The output filename must end in .safetensors")
+    path = Path(config.onnx.path)
+    if path.suffix != ".onnx":
+        raise ValueError("The output filename must end in .onnx")
     if config.train.max_epochs < 1:
         raise ValueError("Training requires at least one epoch.")
 
@@ -99,8 +99,8 @@ def fit(config: DictConfig) -> None:
     trainer.fit(task, train_loader, val_loader)
 
     classes = list(config.data.classes)
-    model_config = OmegaConf.to_container(config.model, resolve=True)
-    save_weights(path, task.best_weights, model_config, classes)
+    task.network.load_state_dict(task.best_weights)
+    export_onnx(task.network, classes, path, config.onnx.opset)
     save_plots(logger, Path(config.train.plots_dir), task.best_matrix, classes)
     print(f"Best validation accuracy: {task.best_accuracy:.2%}")
-    print(f"Weights: {path}")
+    print(f"ONNX model: {path}")

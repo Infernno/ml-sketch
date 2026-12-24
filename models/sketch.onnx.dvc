@@ -1,0 +1,5 @@
+outs:
+- md5: b42c683018269cc118a347690eb35f6a
+  size: 85725
+  hash: md5
+  path: sketch.onnx

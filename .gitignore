@@ -230,8 +230,10 @@ __marimo__/
 /mlflow.db*
 /mlartifacts/
 /outputs/
+/models/*
+!/models/*.dvc
+!/models/.gitignore
 *.ckpt
-*.safetensors
 *.pt
 *.pth
 *.onnx

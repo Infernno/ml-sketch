@@ -66,22 +66,29 @@ uv run sketch train
 
 Training fetches the dataset through DVC if needed. Lightning trains for 10 epochs with Adam and cross-entropy loss on one GPU or CPU.
 The [training module](fantasy_sketch_classifier/train.py) keeps the weights and confusion matrix from the epoch with the highest validation accuracy in memory.
-After training, it writes the weights, CNN settings and class order to `models/sketch.safetensors`, replacing any previous file.
+At the end of training, it automatically [exports](fantasy_sketch_classifier/export.py) that model to `models/sketch.onnx`, replacing any previous file.
 The test set stays separate.
 
 [MLflow](http://127.0.0.1:8080) records the configuration, Git commit, loss and accuracy for training and validation.
 The [loss](plots/loss.png) and [accuracy](plots/accuracy.png) charts compare training and validation on the same axes.
-The [confusion matrix](plots/confusion_matrix.png) shows validation counts for the best checkpoint.
+The [confusion matrix](plots/confusion_matrix.png) shows validation counts for the best epoch.
 Rows are the requested objects and columns are the model's predictions.
 
-The [published model](models/sketch.safetensors.dvc) reached 90.35% validation accuracy after 10 epochs with seed 42.
+The [published ONNX model](models/sketch.onnx.dvc) reached 90.35% validation accuracy after 10 epochs with seed 42.
 Validation loss fell from 0.490 to 0.341.
 
-To try a short run without replacing the default checkpoint or plots, override the [training settings](configs/train/default.yaml).
+To try a short run without replacing the default model or plots, override the [training settings](configs/train/default.yaml) and [ONNX output path](configs/onnx/default.yaml).
 
 ```sh
-uv run sketch train train.max_epochs=2 checkpoint=outputs/trial/sketch.safetensors train.plots_dir=outputs/trial/plots
+uv run sketch train train.max_epochs=2 onnx.path=outputs/trial/sketch.onnx train.plots_dir=outputs/trial/plots
 ```
+
+### ONNX export
+
+The ONNX file contains the CNN graph, weights and ordered class names in the `classes` metadata field.
+Its input `images` is a float32 tensor of shape `(batch, 1, 28, 28)` with values in [0, 1].
+Its output `logits` has shape `(batch, 10)`. The batch size is dynamic.
+ONNX Runtime and PyTorch predicted the same class for all 50,000 validation drawings with the published model.
 
 ## Infer
 
@@ -92,9 +99,9 @@ Pass the path to your PNG or JPEG from the repository root.
 uv run sketch infer "my sketch.png"
 ```
 
-The first run downloads the published checkpoint from the `models` DVC remote if it is missing.
-Prediction runs on the CPU and needs neither MLflow nor the training dataset.
-To use a different local checkpoint, append `checkpoint=outputs/trial/sketch.safetensors`.
+The first run downloads the published ONNX file from the `models` DVC remote if it is missing.
+ONNX Runtime runs the CNN on the CPU. Prediction needs neither MLflow nor the training dataset.
+To use the model from the short run, append `onnx.path=outputs/trial/sketch.onnx`.
 
 The [image loader](fantasy_sketch_classifier/infer.py) converts the image to grayscale and uses opacity for transparent backgrounds.
 It crops the strokes, resizes them proportionally to fit within 26 × 26 pixels and centers them on a black 28 × 28 canvas.
