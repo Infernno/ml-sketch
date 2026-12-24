@@ -2,4 +2,5 @@ name: "sketch"
 backend: "onnxruntime"
 max_batch_size: 32
 instance_group [{ kind: KIND_CPU, count: 1 }]
+parameters { key: "intra_op_thread_count" value { string_value: "1" } }
 parameters { key: "classes" value { string_value: $classes } }

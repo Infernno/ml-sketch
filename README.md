@@ -82,6 +82,7 @@ uv run sketch infer sketch.png onnx.path=outputs/sketch.onnx
 ### Triton on CPU
 
 The [Docker image](Dockerfile) includes Triton and the published ONNX model. The host needs Docker Compose with Linux x86-64 containers.
+Triton shares a total quota of 0.25 CPU across logical CPUs 0 and 1. On a single-vCPU host, set `TRITON_CPUSET=0` in your shell before starting Compose.
 
 ```sh
 docker compose up --build --wait
