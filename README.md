@@ -43,6 +43,7 @@ uv run pre-commit run -a
 
 DVC downloads data and weights on demand from separate public R2 buckets without credentials.
 Run `uv run sketch check-data` to fetch the 133 MB dataset and verify class counts.
+To [rebuild the dataset](fantasy_sketch_classifier/prepare.py) from scratch, run `uv run sketch prepare`. This caches about 1 GB in `data/raw/` and replaces `data/sketches.npz` locally.
 
 ## Train
 

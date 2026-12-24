@@ -10,6 +10,7 @@ from omegaconf import DictConfig
 from fantasy_sketch_classifier.data import check_splits
 from fantasy_sketch_classifier.engine import build_engine
 from fantasy_sketch_classifier.infer import predict
+from fantasy_sketch_classifier.prepare import prepare_data
 from fantasy_sketch_classifier.train import fit
 
 
@@ -17,6 +18,11 @@ def load_config(overrides: tuple[str, ...] = ()) -> DictConfig:
     config_dir = Path.cwd() / "configs"
     with initialize_config_dir(config_dir=str(config_dir), version_base="1.3"):
         return compose(config_name="config", overrides=list(overrides))
+
+
+def prepare(*overrides: str) -> None:
+    """Rebuild the balanced dataset from the original Quick, Draw! files."""
+    prepare_data(load_config(overrides))
 
 
 def check_data(*overrides: str) -> None:
@@ -47,6 +53,7 @@ def build_tensorrt(*overrides: str) -> None:
 def main() -> None:
     fire.Fire(
         {
+            "prepare": prepare,
             "check-data": check_data,
             "train": train,
             "infer": infer,

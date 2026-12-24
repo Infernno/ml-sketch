@@ -1,6 +1,13 @@
 path: data/sketches.npz
+source: https://storage.googleapis.com/quickdraw_dataset/full/numpy_bitmap
+raw_dir: data/raw
 image_size: 28
 batch_size: 512
+
+per_class:
+  train: 40000
+  val: 5000
+  test: 5000
 
 classes:
   - sword
