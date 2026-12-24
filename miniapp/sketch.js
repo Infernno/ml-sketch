@@ -17,7 +17,8 @@ if (inTelegram) {
     "Для распознавания открой холст кнопкой «Нарисовать» в чате с ботом.";
 }
 
-document.querySelector("#help").onclick = () => document.querySelector("dialog").showModal();
+document.querySelector("#help").onclick = () =>
+  document.querySelector("dialog").showModal();
 ink.strokeStyle = "#182d29";
 ink.lineWidth = 19;
 ink.lineCap = ink.lineJoin = "round";
@@ -32,7 +33,10 @@ function redraw() {
 function point(event) {
   const rect = canvas.getBoundingClientRect();
   const scale = canvas.width / rect.width;
-  return [(event.clientX - rect.left) * scale, (event.clientY - rect.top) * scale];
+  return [
+    (event.clientX - rect.left) * scale,
+    (event.clientY - rect.top) * scale,
+  ];
 }
 
 canvas.onpointerdown = (event) => {
@@ -48,7 +52,12 @@ canvas.onpointerdown = (event) => {
 };
 
 canvas.onpointermove = (event) => {
-  if (!strokes.length || !event.isPrimary || !canvas.hasPointerCapture(event.pointerId)) return;
+  if (
+    !strokes.length ||
+    !event.isPrimary ||
+    !canvas.hasPointerCapture(event.pointerId)
+  )
+    return;
   strokes.at(-1).lineTo(...point(event));
   redraw();
 };
@@ -67,7 +76,10 @@ clear.onclick = () => {
 function encodeDrawing() {
   const size = canvas.width;
   const rgba = ink.getImageData(0, 0, size, size).data;
-  let left = size, top = size, right = 0, bottom = 0;
+  let left = size,
+    top = size,
+    right = 0,
+    bottom = 0;
   for (let index = 0; index < size * size; index++) {
     if (rgba[index * 4 + 3] <= 16) continue;
     const column = index % size;
@@ -89,9 +101,15 @@ function encodeDrawing() {
   const resizedWidth = Math.max(1, Math.round(width * scale));
   const resizedHeight = Math.max(1, Math.round(height * scale));
   context.drawImage(
-    canvas, left, top, width, height,
-    Math.floor((28 - resizedWidth) / 2), Math.floor((28 - resizedHeight) / 2),
-    resizedWidth, resizedHeight
+    canvas,
+    left,
+    top,
+    width,
+    height,
+    Math.floor((28 - resizedWidth) / 2),
+    Math.floor((28 - resizedHeight) / 2),
+    resizedWidth,
+    resizedHeight,
   );
   const rgbaSmall = context.getImageData(0, 0, 28, 28).data;
   const pixels = rgbaSmall.filter((_, index) => index % 4 === 3);

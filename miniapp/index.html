@@ -13,13 +13,28 @@
       <header>
         <svg class="landscape" viewBox="0 0 360 80" aria-hidden="true">
           <defs>
-            <path id="pine" d="M0 0 -7 17 -3 15 -11 29 -6 27 -14 42 14 42 6 27 11 29 3 15 7 17Z" />
+            <path
+              id="pine"
+              d="M0 0 -7 17 -3 15 -11 29 -6 27 -14 42 14 42 6 27 11 29 3 15 7 17Z"
+            />
           </defs>
           <circle cx="203" cy="33" r="26" fill="#e2aa52" />
-          <path fill="#acc0a9" d="M26 73 103 43 118 48 147 31 204 63 235 36 246 43 259 36 333 73Z" />
-          <path fill="#52766b" d="M63 74 135 46 145 47 175 11 229 58 253 49 292 74Z" />
-          <path fill="#fff9ea" d="M148 46 175 11 213 45 189 34 191 40 177 30 166 39 166 33Z" />
-          <path fill="#234f45" d="M10 73 Q76 63 90 62 Q118 57 170 73 Q250 51 272 61 L350 73Z" />
+          <path
+            fill="#acc0a9"
+            d="M26 73 103 43 118 48 147 31 204 63 235 36 246 43 259 36 333 73Z"
+          />
+          <path
+            fill="#52766b"
+            d="M63 74 135 46 145 47 175 11 229 58 253 49 292 74Z"
+          />
+          <path
+            fill="#fff9ea"
+            d="M148 46 175 11 213 45 189 34 191 40 177 30 166 39 166 33Z"
+          />
+          <path
+            fill="#234f45"
+            d="M10 73 Q76 63 90 62 Q118 57 170 73 Q250 51 272 61 L350 73Z"
+          />
           <g fill="#234f45">
             <use href="#pine" transform="translate(53 47) scale(.6)" />
             <use href="#pine" x="77" y="27" />
@@ -36,10 +51,16 @@
 
       <section>
         <div class="paper">
-          <canvas width="448" height="448" aria-label="Холст для рисования"></canvas>
+          <canvas
+            width="448"
+            height="448"
+            aria-label="Холст для рисования"
+          ></canvas>
           <div id="hint">
             <svg viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M8 55Q17 44 31 29L46 15M17 44Q14 19 52 6L58 5L53 22L42 27L50 27Q37 44 17 44Z" />
+              <path
+                d="M8 55Q17 44 31 29L46 15M17 44Q14 19 52 6L58 5L53 22L42 27L50 27Q37 44 17 44Z"
+              />
               <path d="M4 59Q14 54 28 57T58 54" stroke-dasharray="3 5" />
             </svg>
             Рисуй здесь
@@ -47,19 +68,27 @@
         </div>
         <nav>
           <button id="undo" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10 9 16M3 10H15A6 6 0 0 1 15 22H12" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4 3 10 9 16M3 10H15A6 6 0 0 1 15 22H12" />
+            </svg>
             Отменить
           </button>
           <span aria-hidden="true">✦</span>
           <button id="clear" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6H21M9 6V3H15V6M5 6L6 21H18L19 6M10 10V17M14 10V17" />
+            </svg>
             Очистить
           </button>
         </nav>
       </section>
 
       <button id="submit" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q10 13 2 13Q10 13 10 23Q10 13 18 13Q10 13 10 3ZM19 2V8M16 5H22" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M10 3Q10 13 2 13Q10 13 10 23Q10 13 18 13Q10 13 10 3ZM19 2V8M16 5H22"
+          />
+        </svg>
         <span>Распознать</span>
       </button>
 
@@ -67,8 +96,16 @@
         <h2>Что нарисовать?</h2>
         <p>Выбери один предмет и нарисуй его крупно, без фона и подписей.</p>
         <ul>
-          <li>Меч</li><li>Топор</li><li>Корона</li><li>Череп</li><li>Замок</li>
-          <li>Дракон</li><li>Ключ</li><li>Гриб</li><li>Летучая мышь</li><li>Костёр</li>
+          <li>Меч</li>
+          <li>Топор</li>
+          <li>Корона</li>
+          <li>Череп</li>
+          <li>Замок</li>
+          <li>Дракон</li>
+          <li>Ключ</li>
+          <li>Гриб</li>
+          <li>Летучая мышь</li>
+          <li>Костёр</li>
         </ul>
         <p id="instructions">Нажми «Распознать». Ответ придёт в чат с ботом.</p>
         <form method="dialog"><button>К рисунку</button></form>

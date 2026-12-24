@@ -1,4 +1,6 @@
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -8,7 +10,9 @@ body {
   padding: 14px;
   background: radial-gradient(ellipse at top, #fffcf2, #f3ecd9);
   color: #173f37;
-  font: 16px system-ui, sans-serif;
+  font:
+    16px system-ui,
+    sans-serif;
 }
 
 main {
@@ -25,17 +29,32 @@ svg {
   stroke-linejoin: round;
 }
 
-.landscape { display: block; width: 86%; margin: auto; }
-.landscape [fill] { stroke: none; }
-h1, h2 { font-family: Georgia, serif; margin: 0; }
-h1 { font-size: clamp(32px, 5dvh, 42px); letter-spacing: -1px; }
+.landscape {
+  display: block;
+  width: 86%;
+  margin: auto;
+}
+.landscape [fill] {
+  stroke: none;
+}
+h1,
+h2 {
+  font-family: Georgia, serif;
+  margin: 0;
+}
+h1 {
+  font-size: clamp(32px, 5dvh, 42px);
+  letter-spacing: -1px;
+}
 
 button {
   border: none;
   background: none;
   padding: 0;
   color: inherit;
-  font: 500 15px system-ui, sans-serif;
+  font:
+    500 15px system-ui,
+    sans-serif;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -45,15 +64,27 @@ button {
   touch-action: manipulation;
 }
 
-button:disabled { opacity: .48; cursor: default; }
-button:enabled:active { transform: translateY(1px); }
-#help { color: #805520; text-decoration: underline dotted; text-underline-offset: 4px; }
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:enabled:active {
+  transform: translateY(1px);
+}
+#help {
+  color: #805520;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
 
-section, dialog {
+section,
+dialog {
   margin: 8px auto 16px;
   border: 1px solid #d6c6a6;
   border-radius: 20px;
-  box-shadow: 0 5px 16px #67410e0d, 0 2px 0 #e7dcc6;
+  box-shadow:
+    0 5px 16px #67410e0d,
+    0 2px 0 #e7dcc6;
   overflow: hidden;
   background: #fffdf6;
 }
@@ -61,19 +92,32 @@ section, dialog {
 .paper {
   position: relative;
   color: #72877d;
-  background: radial-gradient(#dfdfd6 .85px, transparent 1px) center / 20px 20px #fffefa;
+  background: radial-gradient(#dfdfd6 0.85px, transparent 1px) center / 20px
+    20px #fffefa;
 }
 
-canvas { width: 100%; display: block; touch-action: none; cursor: crosshair; }
+canvas {
+  width: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
 #hint {
   position: absolute;
   inset: 0;
   align-content: center;
-  font: italic 21px Georgia, serif;
+  font:
+    italic 21px Georgia,
+    serif;
   pointer-events: none;
   user-select: none;
 }
-#hint svg { display: block; width: 58px; margin: 0 auto 10px; stroke-width: 2.5; }
+#hint svg {
+  display: block;
+  width: 58px;
+  margin: 0 auto 10px;
+  stroke-width: 2.5;
+}
 
 nav {
   display: grid;
@@ -83,8 +127,12 @@ nav {
   padding: 4px;
 }
 
-nav span, li::marker { color: #be924b; }
-#submit, form button {
+nav span,
+li::marker {
+  color: #be924b;
+}
+#submit,
+form button {
   color: white;
   background: #175144;
   border-radius: 15px;
@@ -94,10 +142,21 @@ nav span, li::marker { color: #be924b; }
   min-height: 54px;
   box-shadow: 0 3px 0 #0c362d;
 }
-#submit svg { color: #ffda8b; width: 24px; }
+#submit svg {
+  color: #ffda8b;
+  width: 24px;
+}
 
-dialog { margin: auto; padding: 24px; width: min(92vw, 380px); color: inherit; overflow: auto; }
-dialog::backdrop { background: #0e2e2888; }
+dialog {
+  margin: auto;
+  padding: 24px;
+  width: min(92vw, 380px);
+  color: inherit;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #0e2e2888;
+}
 ul {
   display: grid;
   grid-template-rows: repeat(5, auto);
@@ -110,6 +169,10 @@ ul {
 }
 
 @media (max-height: 567px) {
-  main { width: min(100vw - 32px, max(270px, 100dvh - 237px)); }
-  .landscape { display: none; }
+  main {
+    width: min(100vw - 32px, max(270px, 100dvh - 237px));
+  }
+  .landscape {
+    display: none;
+  }
 }
