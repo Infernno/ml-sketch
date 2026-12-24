@@ -5,6 +5,7 @@ defaults:
   - infer: default
   - onnx: default
   - tensorrt: default
+  - triton: default
   - _self_
 
 seed: 42

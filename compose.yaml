@@ -1,0 +1,12 @@
+services:
+  triton:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test:
+        ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/v2/models/sketch/ready"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+    restart: unless-stopped

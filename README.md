@@ -112,6 +112,8 @@ uv run --extra tensorrt sketch build-engine tensorrt.batch.opt=1 tensorrt.batch.
 
 ## Infer
 
+### Local prediction
+
 Draw one object with clear strokes on a plain light, dark or transparent background.
 Pass the path to your PNG or JPEG from the repository root.
 
@@ -127,6 +129,40 @@ The [image loader](fantasy_sketch_classifier/infer.py) converts the image to gra
 It crops the strokes, resizes them proportionally to fit within 26 × 26 pixels and centers them on a black 28 × 28 canvas.
 It then scales the pixels to [0, 1] just like the training loader.
 The output shows the most likely class and its softmax score. The model always chooses one of the ten classes for a nonblank input.
+
+### Triton Inference Server on CPU
+
+The server needs Docker with Compose and Linux x86-64 containers. On a VPS, run these commands from a checkout of this repository.
+You can skip the Python setup on the server.
+
+```sh
+docker compose up --build --wait
+docker compose ps
+```
+
+The [Docker build](Dockerfile) fetches the published ONNX model through DVC and packages it with Triton.
+The [model configuration](serving/config.pbtxt) runs ONNX Runtime on the CPU. The host needs no GPU, NVIDIA driver, dataset or R2 credentials.
+Compose waits for `GET /v2/models/sketch/ready` to return HTTP 200.
+On a CPU host, Triton may log `CudaDriverHelper has not been initialized` during startup. Check that `docker compose ps` reports `healthy`.
+
+The server listens on the host's loopback interface. For a remote server, open an SSH tunnel on your computer and leave it running.
+Replace `user@server` with your SSH login and hostname. Skip this step if Docker is running locally.
+
+```sh
+ssh -N -L 8000:127.0.0.1:8000 user@server
+```
+
+On your computer, follow [Setup](#setup) and run the client from the same Git revision as the server.
+
+```sh
+uv run sketch infer "my sketch.png" triton.url=http://127.0.0.1:8000
+```
+
+The client prepares the image locally and sends a normalized tensor to `POST /v2/models/sketch/infer`.
+It converts the returned logits to probabilities and uses the [class order](configs/data/quickdraw.yaml) to print the prediction.
+Only the server needs the model. Omit `triton.url` to switch back to local prediction.
+
+Run `docker compose down` on the host to stop the server. After updating the model pointer, rerun `docker compose up --build --wait`.
 
 ## Storage
 

@@ -1,0 +1,4 @@
+**
+!.dvc/config
+!models/sketch.onnx.dvc
+!serving/config.pbtxt

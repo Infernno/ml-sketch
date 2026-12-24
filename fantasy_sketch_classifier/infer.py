@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
+import requests
 import torch
 from omegaconf import DictConfig
 from PIL import Image, ImageOps, ImageStat
@@ -50,7 +51,7 @@ def prepare_image(
     return normalize(pixels).reshape(1, 1, image_size, image_size)
 
 
-def predict(path: Path, config: DictConfig) -> tuple[str, float]:
+def _predict_local(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[str]]:
     model_path = Path(config.onnx.path)
     ensure_file(model_path, "models")
     session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
@@ -59,6 +60,33 @@ def predict(path: Path, config: DictConfig) -> tuple[str, float]:
     image_input = session.get_inputs()[0]
     image = prepare_image(path, image_input.shape[-1], **config.infer)
     logits = session.run(["logits"], {image_input.name: image.numpy()})[0]
-    scores = torch.from_numpy(logits[0]).softmax(dim=0)
+    return torch.from_numpy(logits[0]), classes
+
+
+def _predict_triton(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[str]]:
+    image = prepare_image(path, config.model.image_size, **config.infer)
+    images = {
+        "name": "images",
+        "datatype": "FP32",
+        "shape": list(image.shape),
+        "data": image.flatten().tolist(),
+    }
+    response = requests.post(
+        f"{config.triton.url.rstrip('/')}/v2/models/sketch/infer",
+        json={"inputs": [images]},
+        timeout=config.triton.timeout,
+    )
+    response.raise_for_status()
+    logits = response.json()["outputs"][0]["data"]
+    return torch.tensor(logits), list(config.data.classes)
+
+
+def predict(path: Path, config: DictConfig) -> tuple[str, float]:
+    if config.triton.url:
+        logits, classes = _predict_triton(path, config)
+    else:
+        logits, classes = _predict_local(path, config)
+
+    scores = logits.softmax(dim=0)
     score, index = scores.max(dim=0)
     return classes[index.item()], score.item()

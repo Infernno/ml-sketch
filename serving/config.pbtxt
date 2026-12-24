@@ -1,0 +1,4 @@
+name: "sketch"
+backend: "onnxruntime"
+max_batch_size: 32
+instance_group [{ kind: KIND_CPU, count: 1 }]
