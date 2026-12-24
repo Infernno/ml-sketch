@@ -1,3 +1,10 @@
+<a href="https://t.me/mlops_classifier_bot">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/try-on-telegram-mobile.webp">
+    <img src="docs/try-on-telegram.webp" alt="Try Fantasy Sketch on Telegram — @mlops_classifier_bot">
+  </picture>
+</a>
+
 # Fantasy Sketch Classifier
 
 Draw one object for a fantasy map. The classifier returns the most likely of ten labels and its softmax score.
