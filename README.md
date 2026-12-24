@@ -90,6 +90,26 @@ Its input `images` is a float32 tensor of shape `(batch, 1, 28, 28)` with values
 Its output `logits` has shape `(batch, 10)`. The batch size is dynamic.
 ONNX Runtime and PyTorch predicted the same class for all 50,000 validation drawings with the published model.
 
+### Build a TensorRT engine
+
+On a machine with an NVIDIA GPU and a CUDA 13 compatible driver, run this command from the repository root.
+
+```sh
+uv run --extra tensorrt sketch build-engine
+```
+
+The command installs TensorRT, downloads the ONNX file through DVC if needed and builds `outputs/sketch.plan` locally.
+Rebuild the engine on the target machine when the GPU, platform or TensorRT version changes. See [NVIDIA's engine compatibility guide](https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/engine-compatibility.html).
+
+The [batch profile](configs/tensorrt/default.yaml) accepts 1 to 512 drawings and optimizes for batches of 32.
+On an RTX 5070, TensorRT and ONNX Runtime predicted the same class for all 50,000 validation drawings.
+
+For single-image requests, you can build a separate engine with a smaller profile.
+
+```sh
+uv run --extra tensorrt sketch build-engine tensorrt.batch.opt=1 tensorrt.batch.max=1 tensorrt.path=outputs/single.plan
+```
+
 ## Infer
 
 Draw one object with clear strokes on a plain light, dark or transparent background.

@@ -8,6 +8,7 @@ from hydra import compose, initialize_config_dir
 from omegaconf import DictConfig
 
 from fantasy_sketch_classifier.data import make_loader
+from fantasy_sketch_classifier.engine import build_engine
 from fantasy_sketch_classifier.infer import predict
 from fantasy_sketch_classifier.train import fit
 
@@ -51,8 +52,21 @@ def infer(image: str, *overrides: str) -> None:
     print(f"{label} ({score:.1%})")
 
 
+def build_tensorrt(*overrides: str) -> None:
+    """Build a TensorRT engine from the ONNX model on the current GPU."""
+    path = build_engine(load_config(overrides))
+    print(f"TensorRT engine: {path}")
+
+
 def main() -> None:
-    fire.Fire({"check-data": check_data, "train": train, "infer": infer})
+    fire.Fire(
+        {
+            "check-data": check_data,
+            "train": train,
+            "infer": infer,
+            "build-engine": build_tensorrt,
+        }
+    )
 
 
 if __name__ == "__main__":

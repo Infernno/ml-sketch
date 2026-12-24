@@ -4,6 +4,7 @@ defaults:
   - train: default
   - infer: default
   - onnx: default
+  - tensorrt: default
   - _self_
 
 seed: 42

@@ -1,0 +1,5 @@
+path: outputs/sketch.plan
+batch:
+  min: 1
+  opt: 32
+  max: 512
