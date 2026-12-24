@@ -21,7 +21,9 @@ class SketchTask(pl.LightningModule):
     def __init__(self, config: DictConfig) -> None:
         super().__init__()
         num_classes = len(config.data.classes)
-        self.network = SketchCNN(num_classes, **config.model)
+        self.network = SketchCNN(
+            num_classes, image_size=config.data.image_size, **config.model
+        )
         self.learning_rate = config.train.learning_rate
         self.val_matrix = MulticlassConfusionMatrix(num_classes)
         self.best_accuracy = float("-inf")
@@ -78,9 +80,11 @@ def _make_logger(config: DictConfig) -> MLFlowLogger:
 
 
 def fit(config: DictConfig) -> None:
-    path = Path(config.onnx.path)
+    path = Path(config.train.onnx_path)
     if path.suffix != ".onnx":
         raise ValueError("The output filename must end in .onnx")
+    if path.resolve() == Path(config.onnx.path).resolve():
+        raise ValueError("Choose a training output separate from the published model.")
     if config.train.max_epochs < 1:
         raise ValueError("Training requires at least one epoch.")
 
@@ -97,6 +101,8 @@ def fit(config: DictConfig) -> None:
         logger=logger,
     )
     trainer.fit(task, train_loader, val_loader)
+    if trainer.interrupted:
+        return
 
     classes = list(config.data.classes)
     task.network.load_state_dict(task.best_weights)

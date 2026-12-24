@@ -15,6 +15,8 @@ COPY .dvc/config .dvc/config
 COPY models/sketch.onnx.dvc models/sketch.onnx.dvc
 RUN printf '[core]\n    no_scm = true\n' > .dvc/config.local \
     && uvx --from dvc==3.67.1 dvc pull -r models models/sketch.onnx.dvc
+COPY serving/config.pbtxt.in fantasy_sketch_classifier/serving.py ./
+RUN uv run --no-project --with onnx==1.24.0 serving.py
 
 FROM debian:trixie-slim
 # NVIDIA's prebuilt server links these libraries even when running on CPU.
@@ -27,7 +29,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 
 COPY --from=triton /opt/tritonserver /opt/tritonserver
 COPY --from=model /app/models/sketch.onnx /models/sketch/1/model.onnx
-COPY serving/config.pbtxt /models/sketch/config.pbtxt
+COPY --from=model /app/config.pbtxt /models/sketch/config.pbtxt
 ENV LD_LIBRARY_PATH=/opt/tritonserver/lib64:/usr/local/cuda/lib64
 ENV ORT_DISABLE_TELEMETRY=1
 USER 1000

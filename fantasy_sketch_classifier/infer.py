@@ -64,21 +64,25 @@ def _predict_local(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[s
 
 
 def _predict_triton(path: Path, config: DictConfig) -> tuple[torch.Tensor, list[str]]:
-    image = prepare_image(path, config.model.image_size, **config.infer)
+    url = f"{config.triton.url.rstrip('/')}/v2/models/sketch"
+    timeout = config.triton.timeout
+    response = requests.get(f"{url}/config", timeout=timeout)
+    response.raise_for_status()
+    model = response.json()
+    classes = json.loads(model["parameters"]["classes"]["string_value"])
+    image_size = int(model["input"][0]["dims"][-1])
+
+    image = prepare_image(path, image_size, **config.infer)
     images = {
         "name": "images",
         "datatype": "FP32",
         "shape": list(image.shape),
         "data": image.flatten().tolist(),
     }
-    response = requests.post(
-        f"{config.triton.url.rstrip('/')}/v2/models/sketch/infer",
-        json={"inputs": [images]},
-        timeout=config.triton.timeout,
-    )
+    response = requests.post(f"{url}/infer", json={"inputs": [images]}, timeout=timeout)
     response.raise_for_status()
     logits = response.json()["outputs"][0]["data"]
-    return torch.tensor(logits), list(config.data.classes)
+    return torch.tensor(logits), classes
 
 
 def predict(path: Path, config: DictConfig) -> tuple[str, float]:

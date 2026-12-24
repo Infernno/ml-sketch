@@ -7,10 +7,10 @@ class SketchCNN(nn.Module):
     def __init__(
         self,
         num_classes: int,
-        channels: tuple[int, int] = (16, 32),
-        kernel_size: int = 3,
-        pool_size: int = 2,
-        image_size: int = 28,
+        channels: tuple[int, int],
+        kernel_size: int,
+        pool_size: int,
+        image_size: int,
     ) -> None:
         super().__init__()
         self.image_size = image_size

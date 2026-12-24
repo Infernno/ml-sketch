@@ -1,4 +1,5 @@
 path: data/sketches.npz
+image_size: 28
 batch_size: 512
 
 classes:

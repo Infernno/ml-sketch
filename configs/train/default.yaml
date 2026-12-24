@@ -1,6 +1,7 @@
 max_epochs: 10
 learning_rate: 0.001
 accelerator: auto
+onnx_path: outputs/sketch.onnx
 plots_dir: plots
 mlflow:
   tracking_uri: http://127.0.0.1:8080

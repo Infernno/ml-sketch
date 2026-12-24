@@ -11,9 +11,13 @@ from torch.utils.data import DataLoader, TensorDataset, default_collate
 
 
 def ensure_file(path: Path, remote: str) -> None:
-    if not path.is_file():
-        with Repo() as repo:
-            repo.pull(targets=[f"{path}.dvc"], remote=remote)
+    if path.is_file():
+        return
+    pointer = path.with_suffix(path.suffix + ".dvc")
+    if not pointer.is_file():
+        raise FileNotFoundError(f"Missing {path} and its DVC pointer {pointer}")
+    with Repo() as repo:
+        repo.pull(targets=[str(pointer)], remote=remote)
 
 
 def load_split(data: DictConfig, split: str) -> TensorDataset:
@@ -25,6 +29,9 @@ def load_split(data: DictConfig, split: str) -> TensorDataset:
             raise ValueError("Class order differs between the dataset and the config")
         images = torch.from_numpy(archive[f"{split}_images"])
         labels = torch.from_numpy(archive[f"{split}_labels"]).long()
+    expected = (1, data.image_size, data.image_size)
+    if images.shape[1:] != expected:
+        raise ValueError(f"Expected images of shape {expected}, got {images.shape[1:]}")
     return TensorDataset(images, labels)
 
 
@@ -49,3 +56,20 @@ def make_loader(
         generator=torch.Generator().manual_seed(config.seed),
         collate_fn=normalize_batch,
     )
+
+
+def check_splits(config: DictConfig) -> None:
+    num_classes = len(config.data.classes)
+    for split in ("train", "val", "test"):
+        loader = make_loader(config, split)
+        images, labels = loader.dataset.tensors
+        counts = labels.bincount().tolist()
+        per_class = len(labels) // num_classes
+        if not per_class or counts != [per_class] * num_classes:
+            raise ValueError(f"Unexpected class counts in {split}: {counts}")
+
+        batch, targets = next(iter(loader))
+        print(
+            f"{split}: {len(images):,} drawings, {per_class:,} per class, "
+            f"images {tuple(batch.shape)}, labels {tuple(targets.shape)}"
+        )

@@ -1,4 +1,5 @@
 **
 !.dvc/config
 !models/sketch.onnx.dvc
-!serving/config.pbtxt
+!fantasy_sketch_classifier/serving.py
+!serving/config.pbtxt.in

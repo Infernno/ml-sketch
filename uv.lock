@@ -1164,7 +1164,7 @@ name = "fantasy-sketch-classifier"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "dvc", extra = ["s3"] },
+    { name = "dvc" },
     { name = "fire" },
     { name = "hydra-core" },
     { name = "matplotlib" },
@@ -1183,6 +1183,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+publish = [
+    { name = "dvc", extra = ["s3"] },
+]
 tensorrt = [
     { name = "tensorrt-cu13" },
     { name = "tensorrt-cu13-libs" },
@@ -1195,7 +1198,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dvc", extras = ["s3"], specifier = ">=3.67.1" },
+    { name = "dvc", specifier = ">=3.67.1" },
+    { name = "dvc", extras = ["s3"], marker = "extra == 'publish'", specifier = ">=3.67.1" },
     { name = "fire", specifier = ">=0.7.1" },
     { name = "hydra-core", specifier = ">=1.3.8" },
     { name = "matplotlib", specifier = ">=3.11.2" },
@@ -1214,7 +1218,7 @@ requires-dist = [
     { name = "torch", marker = "sys_platform == 'win32'", specifier = "==2.14.1", index = "https://download.pytorch.org/whl/cu130" },
     { name = "torchmetrics", specifier = ">=1.9.0" },
 ]
-provides-extras = ["tensorrt"]
+provides-extras = ["publish", "tensorrt"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pre-commit", specifier = ">=4.3" }]
